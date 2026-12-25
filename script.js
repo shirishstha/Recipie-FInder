@@ -1,9 +1,17 @@
-const container = document.querySelector('.card-container');
-const statusText = document.getElementById('search-status');
-let latestRequest = 0;
+let currentPage = 1;
+const fetchRecipie = async (search = '', limit = null) => {
+    let res;
+    if (limit === null) {
+        res = await fetch(`https://dummyjson.com/recipes/search?q=${search}`);
+    } else {
+        res = await fetch(`https://dummyjson.com/recipes?limit=${limit}`);
+    }
 
-const renderRecipes = (recipes) => {
-    container.innerHTML = recipes.map(recipe => {
+    const data = await res.json();
+    console.log(data);
+
+    const container = document.querySelector('.card-container');
+    container.innerHTML = data?.recipes?.map(recipe => {
         return `
             <div class="card">
             <div>
@@ -21,32 +29,51 @@ const renderRecipes = (recipes) => {
         </div>
         `;
     }).join("");
-};
 
-const fetchRecipe = async (search = '') => {
-    // Ignore slow responses that arrive after a newer search has started
-    const request = ++latestRequest;
+}
 
-    try {
-        const res = await fetch(`https://dummyjson.com/recipes/search?q=${encodeURIComponent(search)}`);
-        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-        const data = await res.json();
-        if (request !== latestRequest) return;
+const searchRecipie = async () => {
+    const btn = document.getElementById('search-btn');
+    btn.addEventListener("click", () => {
+        const searchKey = document.getElementById('search-input');
+        fetchRecipie(searchKey.value);
+    })
+}
 
-        renderRecipes(data.recipes);
-        statusText.textContent = data.recipes.length ? '' : `No recipes found for "${search}".`;
-    } catch (error) {
-        if (request !== latestRequest) return;
-        console.error(error);
-        container.innerHTML = '';
-        statusText.textContent = 'Could not load recipes. Please try again.';
+
+const handlePageChange = () => {
+    const prevBtn = document.getElementById('prev-btn');
+    prevBtn.addEventListener("click", () => {
+        pageNoChange('prev');
+    })
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.addEventListener("click", () => {
+        pageNoChange('next');
+    })
+}
+
+
+const pageNoChange = (action = undefined) => {
+    if (currentPage >= 1) {
+        if (action && action === 'prev') {
+            if(currentPage === 1){
+                return
+            }
+            currentPage = currentPage - 1;
+        }
+         if (action && action === 'next') {
+            currentPage = currentPage + 1;
+        } 
+
+        const page = document.getElementById('page-num');
+        page.innerHTML = currentPage;
+
+        fetchRecipie('', currentPage * 5);
     }
-};
 
-document.getElementById('search-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    await fetchRecipe(document.getElementById('search-input').value.trim());
-    document.getElementById('recipes').scrollIntoView();
-});
+}
 
-fetchRecipe();
+pageNoChange();
+fetchRecipie('', 5);
+handlePageChange();
+searchRecipie();
