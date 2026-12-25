@@ -1,9 +1,9 @@
-const fetchRecipie = async (search='') => {
-    const res = await fetch(`https://dummyjson.com/recipes/search?q=${search}`);
-    const data = await res.json();
+const container = document.querySelector('.card-container');
+const statusText = document.getElementById('search-status');
+let latestRequest = 0;
 
-    const container = document.querySelector('.card-container');
-    container.innerHTML = data.recipes.map(recipe => {
+const renderRecipes = (recipes) => {
+    container.innerHTML = recipes.map(recipe => {
         return `
             <div class="card">
             <div>
@@ -21,18 +21,32 @@ const fetchRecipie = async (search='') => {
         </div>
         `;
     }).join("");
+};
 
-}
+const fetchRecipe = async (search = '') => {
+    // Ignore slow responses that arrive after a newer search has started
+    const request = ++latestRequest;
 
-fetchRecipie();
+    try {
+        const res = await fetch(`https://dummyjson.com/recipes/search?q=${encodeURIComponent(search)}`);
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const data = await res.json();
+        if (request !== latestRequest) return;
 
-const searchRecipie = async ()=>{
-    const btn = document.getElementById('search-btn');
-    btn.addEventListener("click",()=>{
-        const searchKey = document.getElementById('search-input');
-        fetchRecipie(searchKey.value);
-    })
-    console.log(btn);
-}
+        renderRecipes(data.recipes);
+        statusText.textContent = data.recipes.length ? '' : `No recipes found for "${search}".`;
+    } catch (error) {
+        if (request !== latestRequest) return;
+        console.error(error);
+        container.innerHTML = '';
+        statusText.textContent = 'Could not load recipes. Please try again.';
+    }
+};
 
-searchRecipie();
+document.getElementById('search-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await fetchRecipe(document.getElementById('search-input').value.trim());
+    document.getElementById('recipes').scrollIntoView();
+});
+
+fetchRecipe();

@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recipie Finder - Home</title>
+    <title>Recipe Finder - Home</title>
     <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
     <nav class="navigation">
-        <h2>Recipie Finder</h2>
-        <div>
-            <input type="text" id="search-input">
-            <button id="search-btn">Search</button>
-        </div>
+        <h2>Recipe Finder</h2>
+        <form id="search-form" role="search">
+            <input type="search" id="search-input" placeholder="Search recipes" aria-label="Search recipes">
+            <button type="submit" id="search-btn">Search</button>
+        </form>
         <ul class="menu-items">
             <li>Top rated</li>
             <li>About Us</li>
@@ -22,21 +22,22 @@
     </nav>
     <main class="main-section">
         <div class="hero-section">
-            <h1>Find You <span class="hero-text"> Favourites</span></h1>
-            <h3>Uplift you food game.</h3>
-            <p>You can always find a good recipie
+            <h1>Find Your <span class="hero-text">Favourites</span></h1>
+            <h3>Uplift your food game.</h3>
+            <p>You can always find a good recipe
                 with all ingredients and process
-                in <span>Recipie Finder</span> . So
-                Dive In when you are hungry</p>
-            <button class="action-btn">Dive In</button>
+                in <span>Recipe Finder</span>. So
+                dive in when you are hungry.</p>
+            <a class="action-btn" href="#recipes">Dive In</a>
         </div>
         <img class="hero-img"
             src="https://imgs.search.brave.com/fwd7xi_l-mUnzDE3OvtOCKYnqawaumDxKq2IqhW9wjE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91dHRh/bXNhaGEuZ2l0aHVi/LmlvL21lYWwtZGIv/YXNzZXRzL2ltYWdl/cy9JbmdyZWRpZW50/cy8xLnBuZw"
             alt="">
     </main>
-    <div class="card-container">
-    
-    </div>
+    <section id="recipes" aria-label="Recipes">
+        <p id="search-status" role="status"></p>
+        <div class="card-container"></div>
+    </section>
 
     <script src="./script.js"></script>
 </body>
